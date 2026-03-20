@@ -1,0 +1,21 @@
+obsidian:
+  vault_path: "D:/项目文档/百草园/三味书屋"
+  default_folder: "知识采集"
+
+feishu:
+  enabled: false
+  # 飞书Webhook或API配置
+  webhook_url: ""
+  api_key: ""
+
+xiaohongshu:
+  enabled: true
+  # 小红书Cookie配置（可选，部分内容需要登录）
+  cookie: ""
+  # 要采集的小红书URL
+  url: "https://www.xiaohongshu.com/explore/69ba15e8000000001a027311?xsec_token=ABKykmffiVqUBdkDOKxsUXAtxjgAp7zQK87tkYB_GF7IU=&xsec_source=pc_feed"
+
+schedule:
+  # 定时采集（cron格式）
+  feishu: "0 9 * * *"  # 每天9点
+  xiaohongshu: "0 10 * * *"  # 每天10点

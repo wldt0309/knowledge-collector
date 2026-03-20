@@ -1,0 +1,68 @@
+name: Knowledge Graph Builder
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # 每天早上9点自动运行
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install networkx pyvis requests beautifulsoup4 pyyaml schedule
+
+    - name: Build Knowledge Graph
+      env:
+        SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
+      run: |
+        python kg_builder.py -f "知识采集" --limit 10
+
+    - name: Generate Visualization
+      run: |
+        python kg_visualizer.py -o "knowledge_graph.html"
+
+    - name: Upload Graph Data
+      uses: actions/upload-artifact@v4
+      with:
+        name: knowledge-graph
+        path: |
+          知识图谱/
+          knowledge_graph.html
+
+  commit:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: knowledge-graph
+          path: .
+
+      - name: Commit and Push
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add -A
+          git commit -m "Update knowledge graph - $(date '+%Y-%m-%d %H:%M')" || echo "No changes"
+          git push

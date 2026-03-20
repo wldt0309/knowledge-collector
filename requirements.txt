@@ -1,0 +1,5 @@
+# 知识图谱依赖
+networkx>=3.0
+pyvis>=0.3.0
+jupyter>=1.0.0
+pandas>=2.0.0
